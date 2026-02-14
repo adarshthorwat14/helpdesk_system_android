@@ -1,97 +1,120 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# TicketApp – Helpdesk System (Android)
 
-# Getting Started
+React Native Android app for helpdesk ticket management. Users log in, create and view support tickets, add comments, and receive in-app notifications. Built with TypeScript and a REST API backend.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+---
 
-## Step 1: Start Metro
+## Features
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+- **Authentication** – Email/password login with JWT stored via AsyncStorage (persistent session).
+- **Dashboard** – Greeting, image carousel, recent tickets, comment counts per ticket, and a notifications panel with unread badge.
+- **Create Ticket** – Submit tickets with title, description, **priority** (Low / Medium / High / Critical), and **category** (Hardware / Software / Network). Success confirmation with confetti animation.
+- **View Tickets** – List of all tickets grouped by status (Open / Closed, etc.) with pull-to-refresh. Tap a ticket to open its comments.
+- **Comments** – View ticket details and comment thread; add new comments. Threaded discussion per ticket.
+- **Notifications** – In-app notifications list; app icon badge for unread count (with Firebase Messaging setup).
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+---
 
-```sh
-# Using npm
-npm start
+## Tech Stack
 
-# OR using Yarn
-yarn start
+- **React Native** 0.84, **React** 19, **TypeScript**
+- **AsyncStorage** – auth token persistence
+- **Firebase** – App + Messaging (push notifications)
+- **React Native Reanimated**, **Gesture Handler** – animations and gestures
+- **FlashList** (@shopify/flash-list) – performant lists
+- **Lucide React Native** + **react-native-vector-icons** – icons
+- **REST API** – backend at `/api/v1` (login, tickets, comments, notifications)
+
+---
+
+## Prerequisites
+
+- **Node.js** >= 22.11.0 (see `engines` in `package.json`)
+- **npm** or **yarn**
+- **Android Studio** with Android SDK and emulator (or a physical device with USB debugging)
+- **Backend API** running (e.g. at `http://10.0.2.2:3000` for Android emulator)
+
+---
+
+## Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone <your-repo-url>
+   cd TicketApp
+   ```
+
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Configure the backend URL**  
+   The app uses `http://10.0.2.2:3000` for the API (Android emulator localhost). To use a different server, update the `API_URL` / `NOTIFICATIONS_API_URL` / `COMMENTS_URL` / `TICKETS_URL` constants in:
+   - `src/screens/Dashboard.tsx`
+   - `src/screens/Login.tsx`
+   - `src/screens/CreateTicket.tsx`
+   - `src/screens/ViewTickets.tsx`
+   - `src/screens/Comments.tsx`
+
+4. **Firebase (optional)**  
+   If you use push notifications, ensure `android/app/google-services.json` is in place and Firebase is configured in the Android project.
+
+---
+
+## Running the App
+
+- **Start Metro bundler**
+  ```bash
+  npm start
+  ```
+
+- **Run on Android** (in another terminal)
+  ```bash
+  npm run android
+  ```
+  Or: `npx react-native run-android`
+
+Make sure an Android emulator is running or a device is connected via USB with debugging enabled.
+
+---
+
+## Project Structure
+
+```
+TicketApp/
+├── App.tsx                 # Root: auth check, routing (Dashboard / Create / View / Comments)
+├── src/
+│   └── screens/
+│       ├── Login.tsx       # Email/password login
+│       ├── Dashboard.tsx   # Home: tickets summary, notifications, quick actions
+│       ├── CreateTicket.tsx # New ticket form (priority, category)
+│       ├── ViewTickets.tsx # Ticket list by status, tap → Comments
+│       └── Comments.tsx    # Ticket detail + comment thread, add comment
+├── android/                # Android native project
+└── package.json
 ```
 
-## Step 2: Build and run your app
+---
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+## API Endpoints Used
 
-### Android
+The app expects a backend that provides at least:
 
-```sh
-# Using npm
-npm run android
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| POST   | `/api/v1/login` | Login (returns JWT) |
+| GET    | `/api/v1/tickets` | List tickets |
+| POST   | `/api/v1/tickets` | Create ticket |
+| GET    | `/api/v1/tickets/:id` | Ticket detail |
+| GET    | `/api/v1/comments?ticket_id=:id` | Comments for a ticket |
+| POST   | `/api/v1/comments` | Add comment |
+| GET    | `/api/v1/notifications` | Notifications list |
 
-# OR using Yarn
-yarn android
-```
+All authenticated requests use header: `Authorization: Bearer <token>`.
 
-### iOS
+---
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+## License
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
-```
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+Private / per your project terms.
